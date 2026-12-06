@@ -73,11 +73,51 @@ def test_normal_message_is_not_flagged(app):
     assert not any(box.value.startswith("**Spam.**") for box in app.error)
 
 
-def test_example_button_fills_the_box_and_shows_a_result(app):
-    button = next(button for button in app.button if button.label == "Try a spam example")
-    app = button.click().run()
-    assert "won" in app.text_area(key="message_input").value
-    assert any(box.value.startswith("**Spam.**") for box in app.error)
+def click(app: AppTest, label: str) -> AppTest:
+    """Press the button with this label."""
+    return next(button for button in app.button if button.label == label).click().run()
+
+
+def dataset_messages(label: str) -> set[str]:
+    """The cleaned messages of one kind in the bundled dataset."""
+    from spam_detector.cleaning import clean_messages
+    from spam_detector.config import load_config
+    from spam_detector.data_loader import load_dataset
+
+    clean, _ = clean_messages(load_dataset(load_config().raw_data_path))
+    return set(clean.loc[clean["label"] == label, "message"])
+
+
+@pytest.mark.parametrize(
+    ("label", "kind"), [("Try a spam example", "spam"), ("Try a normal example", "ham")]
+)
+def test_example_buttons_show_a_different_real_message_on_every_click(app, label, kind):
+    pool = dataset_messages(kind)
+    seen = []
+    for _ in range(3):
+        app = click(app, label)
+        assert not app.exception
+        seen.append(app.text_area(key="message_input").value)
+    assert all(text in pool for text in seen)
+    assert seen[0] != seen[1] and seen[1] != seen[2]
+    verdicts = [box.value for box in [*app.error, *app.success]]
+    assert any(text.startswith(("**Spam.**", "**Not spam.**")) for text in verdicts)
+
+
+def test_example_messages_are_suitable_and_of_readable_length():
+    from app import EXAMPLE_CHARS, example_messages
+    from spam_detector.config import load_config
+    from spam_detector.content_filter import is_suitable_example
+    from spam_detector.pipeline import run_pipeline
+
+    result = run_pipeline(load_config(), save=False)
+    shortest, longest = EXAMPLE_CHARS
+    for label in ("spam", "ham"):
+        examples = example_messages(result, label)
+        assert len(examples) > 100
+        assert all(is_suitable_example(text) for text in examples)
+        assert all(shortest <= len(text) <= longest for text in examples)
+        assert set(examples) <= dataset_messages(label)
 
 
 @pytest.mark.parametrize(

@@ -54,16 +54,19 @@ Other things you can run from the project folder:
 | `python run_pipeline.py` | Runs the whole workflow, prints a summary and writes the results to `outputs/` |
 | `python run_pipeline.py --message "Win a free prize, call now"` | Same, then classifies one message in the terminal |
 | `python scripts/compare_alphas.py` | Reproduces the comparison that was used to choose the model setting |
-| `python -m pytest` | Runs the 141 tests |
+| `python -m pytest` | Runs the 145 tests |
 
 ## What the app does
 
 The app has three tabs.
 
 **1. Check messages.** Type or paste one message and see the verdict, the spam
-probability and a chart of the words that moved the result. Or upload a file
-of messages (`.csv`, `.tsv` or `.txt`) to check them all at once, see a chart
-of the results and download them as CSV.
+probability and a chart of the words that moved the result. The two example
+buttons put a random real spam or normal message from the dataset in the box,
+a different one on every click. Or upload a file of messages (`.csv`, `.tsv`
+or `.txt`) to check them all at once, see a chart of the results and download
+them as CSV. Click a row of the results table to see the words behind that
+message's score.
 
 **2. Data workflow.** Shows the eight processing steps one by one, with the
 real numbers from the current run: what was loaded, what validation found,
@@ -111,7 +114,7 @@ the built-in dataset.
 ├── data/
 │   ├── raw/SMSSpamCollection.tsv   The dataset (see data/README.md)
 │   └── samples/               Example inputs, valid and invalid
-├── tests/                     141 tests (pytest)
+├── tests/                     145 tests (pytest)
 └── docs/
     ├── AI_USAGE_REPORT.md     Required record of AI assistance
     ├── SMS_Spam_Detector_Report.pdf / .docx   The project report
@@ -299,8 +302,9 @@ checked in the **Check messages** tab and training files are uploaded in the
 
 | Input | Expected behaviour |
 | --- | --- |
-| Button "Try a spam example" | Verdict **Spam**, probability close to 100%, chart shows "prize", "claim" and "1000" pointing to spam |
-| Button "Try a normal example" | Verdict **Not spam**, probability under 1% |
+| Button "Try a spam example" | A random real spam message from the dataset is put in the box and checked: almost always verdict **Spam**, with a chart of the words that point to spam. Every click shows a different message |
+| Button "Try a normal example" | The same with a random real normal message: almost always verdict **Not spam** |
+| Clicking a row of the file results | The message, its verdict and the chart of its words appear under the table |
 | `sample_messages.csv` | 14 messages checked, 6 flagged. The first twelve alternate spam and normal and are all classified correctly. The last two are modern scams (a parcel link and a "new number" message) that the model misses; see [Limitations](#limitations) |
 | `sample_messages.txt` (one message per line) | 5 messages checked, 2 flagged |
 | `messy_messages.csv` | 2 rows without a message are skipped, the issues found are listed, 5 messages checked, 2 flagged |
@@ -324,7 +328,7 @@ The upload boxes only accept `.csv`, `.tsv` and `.txt` files of up to 5 MB.
 python -m pytest
 ```
 
-141 tests run in about 30 seconds. They use the real dataset, not mocks.
+145 tests run in about 30 seconds. They use the real dataset, not mocks.
 
 | File | What it checks |
 | --- | --- |
@@ -335,13 +339,19 @@ python -m pytest
 | `test_exploration_and_charts.py` | Statistics and charts |
 | `test_transform_and_model.py` | The split is stratified and leak-free; metrics against a hand-checked example; predictions, explanations, saving and loading |
 | `test_pipeline.py` | The full run writes every output; every file in `data/samples/` behaves as documented above; the command line |
-| `test_app.py` | The Streamlit app itself: valid input, invalid input, the threshold slider |
+| `test_app.py` | The Streamlit app itself: valid input, invalid input, the threshold slider, the random examples |
 | `test_content_filter.py` | Adult-language examples stay hidden by default |
 
-The suite passes on Python 3.9, 3.10 and 3.11 with the oldest supported
+The suite passed on Python 3.9, 3.10 and 3.11 with the oldest supported
 libraries (Streamlit 1.30, pandas 2.0, scikit-learn 1.3) and on Python 3.12
-and 3.13 with the newest ones (Streamlit 1.67, pandas 3, scikit-learn 1.9).
-The results are identical in every one of these environments.
+and 3.13 with the newest ones (Streamlit 1.67, pandas 3, scikit-learn 1.9),
+with identical results in every one of these environments. After the random
+examples and the clickable results table were added, it was run again on
+Python 3.11 with the oldest libraries and on Python 3.13 with Streamlit 1.68:
+145 passed in both.
+
+Clicking a row of the results table needs Streamlit 1.35 or newer. With an
+older version the app shows a drop-down list under the table instead.
 
 ## Dataset and licence
 
@@ -401,7 +411,6 @@ obtained and checked, and the data's known quirks.
 | --- | --- | --- |
 | Rakan Alzahrani | 2250000631 | Problem definition and existing solutions (presents slides 2 to 4) |
 | Abdullah Abalhareth | 2250005266 | Dataset, validation and cleaning: `data_loader.py`, `validation.py`, `cleaning.py` (slides 5 to 7) |
-| Salam Alsaour | 2250009168 | AI method, TF-IDF and Naive Bayes: `transform.py`, `model.py`, `scripts/compare_alphas.py` (slides 8 and 10) |
-| Khalid alajmi | 2250004309 | Results and error analysis (slides 9 and 11) |
+| Salam Alsaour | 2250009168 | AI method, results and error analysis: `transform.py`, `model.py`, `scripts/compare_alphas.py` (slides 8 to 11) |
 | Ali alghafly | 2250002460 | Streamlit app `app.py` and the live demo (slide 12) |
 | Ahmed Kanaan | 2250009170 | Code quality, tests and limitations: `tests/`, configuration, logging (slides 13 and 14) |

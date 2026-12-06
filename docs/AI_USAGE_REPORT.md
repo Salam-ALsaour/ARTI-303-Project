@@ -99,9 +99,17 @@ submission. The prompts were written in Arabic; each is summarised in English.
 | --- | --- | --- |
 | 1 | Asked whether the project works, whether it is correct, how it works and what is left to do before submission | Installed the requirements, ran the 141 tests (all passed), ran `run_pipeline.py` on a spam and a normal message, explained the project, and listed what was missing: names, student IDs, contributions, the repository link and sections 5 and 6 of this report |
 | 2 | Sent the course guidelines, the list of members with student IDs, and the report and slides; asked what to do and how to run the app locally | Compared every deliverable with the guidelines, re-checked two figures from the slides against a fresh run (lowering the threshold to 0.3 gives 9 missed spam and 8 false alarms; the "Sorry I missed your call" message is classified as normal), explained the local setup, and proposed dividing the project into six parts, one per member |
-| 3 | Agreed to the division and asked the AI to fill in the names and push to GitHub | Filled in names, student IDs, contributions and the repository link in `README.md`, the report and the slides (the slides now have six member cards), added the report and slides to `docs/`, and added this section |
+| 3 | Agreed to the division and asked the AI to fill in the names and push to GitHub | Filled in names, student IDs, contributions and the repository link in `README.md`, the report and the slides, added the report and slides to `docs/`, and added this section |
+| 4 | Asked for the example buttons to show a different random spam or normal message on every click, and for a click on a row of the file results to show the word chart of that message | Changed `app.py`: the buttons now pick a random real message from the current training data, and the results table can be clicked (Streamlit 1.35 and newer; older versions get a drop-down list). Added `is_suitable_example` to `content_filter.py` because a first browser test showed a chat-line advert that the existing filter let through; dating and chat-line adverts are now never picked as examples. Added 4 tests |
+| 5 | Asked to remove one member, who is no longer in the group, from the project, and asked whether the repository link is in the files | Removed the member from `README.md`, the report and the slides; their part (results and error analysis) moved to Salam Alsaour, together with the AI method. Confirmed the repository link is in the report, the slides and the README |
 
-No code, test or result was changed in this session.
+**Verification in this session.** The full suite (145 tests) was run on Python
+3.13 with the newest libraries and on Python 3.11 with the oldest supported
+ones (Streamlit 1.30, pandas 2.0, scikit-learn 1.3): all passed in both. The
+app was also operated in headless Chrome on both Streamlit versions: three
+clicks on each example button gave three different messages, and clicking the
+third row of `sample_messages.csv` showed that message with its verdict and
+word chart. The model, its settings and its scores were not changed.
 
 ## 5. How the team verified the AI output
 
@@ -131,6 +139,5 @@ the report, the final slides, the demonstration.
 | Rakan Alzahrani | | |
 | Abdullah Abalhareth | | |
 | Salam Alsaour | | |
-| Khalid alajmi | | |
 | Ali alghafly | | |
 | Ahmed Kanaan | | |

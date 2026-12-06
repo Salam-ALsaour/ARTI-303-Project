@@ -41,3 +41,24 @@ def hide_sensitive(messages: pd.Series) -> tuple[pd.Series, int]:
     """
     sensitive = messages.map(is_sensitive).astype(bool)
     return messages.where(~sensitive, HIDDEN_TEXT), int(sensitive.sum())
+
+
+# Stricter list for the example buttons: also leaves out dating and chat-line
+# adverts, which are not explicit enough to hide in the error tables but are
+# not what anyone wants to show on a projector.
+_UNSUITABLE_EXAMPLE_WORDS = re.compile(
+    r"\b(?:busty|chat|dating|dirty|erotic|fantasies|fancies|flirt|gay|girls?\b|hardcore"
+    r"|housewives|knickers|saucy|xchat|xx)",
+    re.IGNORECASE,
+)
+
+
+def is_suitable_example(text: object) -> bool:
+    """True when a message can be shown as a random example in front of any audience.
+
+    >>> is_suitable_example("Congratulations, you have won a holiday. Call now")
+    True
+    >>> is_suitable_example("Hot LIVE chat, call now")
+    False
+    """
+    return not is_sensitive(text) and not _UNSUITABLE_EXAMPLE_WORDS.search(str(text))

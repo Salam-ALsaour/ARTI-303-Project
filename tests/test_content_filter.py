@@ -36,3 +36,12 @@ def test_errors_shown_by_default_contain_no_adult_language(pipeline_result):
     shown, hidden = hide_sensitive(pipeline_result.misclassified["message"])
     assert hidden >= 1  # the test set really contains such spam
     assert not any(is_sensitive(text) for text in shown if text != HIDDEN_TEXT)
+
+
+def test_example_filter_also_leaves_out_chat_line_adverts():
+    from spam_detector.content_filter import is_suitable_example
+
+    assert is_suitable_example("Urgent! Your complimentary 4* Ibiza Holiday or £10,000 cash await")
+    assert not is_suitable_example("CALL NOW & LISTEN TO EXTREME DIRTY LIVE CHAT")
+    assert not is_suitable_example("Someone has contacted our dating service")
+    assert not is_suitable_example("Hot SEXY singles in your area")

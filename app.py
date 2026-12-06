@@ -17,6 +17,7 @@ arranges the results on the page and turns errors into readable messages.
 from __future__ import annotations
 
 import logging
+import random
 import re
 
 import pandas as pd
@@ -25,7 +26,7 @@ import streamlit as st
 from spam_detector import visualization
 from spam_detector.cleaning import clean_text
 from spam_detector.config import PROJECT_ROOT, Config, load_config
-from spam_detector.content_filter import hide_sensitive
+from spam_detector.content_filter import hide_sensitive, is_suitable_example
 from spam_detector.exceptions import DataValidationError, SpamDetectorError
 from spam_detector.exploration import add_text_measures
 from spam_detector.export import table_to_csv_bytes
@@ -43,6 +44,7 @@ OWN_FILE = "My own labelled file"
 UPLOAD_TYPES = ["csv", "tsv", "txt"]
 SAMPLE_FILE = PROJECT_ROOT / "data" / "samples" / "sample_messages.csv"
 MAX_WORDS_IN_CHART = 12
+EXAMPLE_CHARS = (25, 200)  # length range of the messages used by the example buttons
 
 SPAM_EXAMPLE = (
     "Congratulations! You have won a £1000 cash prize. Call 09061701461 now to claim. T&Cs apply"
@@ -149,8 +151,27 @@ def choose_model(config: Config) -> tuple[PipelineResult, float]:
 # --------------------------------------------------------------------------
 
 
-def use_example(text: str) -> None:
-    """Button callback: put an example in the text box and check it."""
+def example_messages(result: PipelineResult, label: str) -> list[str]:
+    """Real messages of one kind ("spam" or "ham") from the current training data.
+
+    Only messages of a readable length (EXAMPLE_CHARS) that are fit for any
+    audience are used, so any of them can be shown on screen.
+    """
+    shortest, longest = EXAMPLE_CHARS
+    messages = result.clean.loc[result.clean[LABEL] == label, MESSAGE]
+    return [
+        text for text in messages if shortest <= len(text) <= longest and is_suitable_example(text)
+    ]
+
+
+def use_example(examples: list[str], fallback: str) -> None:
+    """Button callback: put a random example in the text box and check it.
+
+    A different message is picked on every click whenever there is more than one.
+    """
+    current = st.session_state.get("message_input")
+    choices = [text for text in examples if text != current] or [fallback]
+    text = random.choice(choices)
     st.session_state["message_input"] = text
     st.session_state["checked_message"] = text
 
@@ -159,8 +180,18 @@ def render_check_tab(result: PipelineResult, threshold: float, config: Config) -
     """One typed message, or a whole file of messages."""
     st.subheader("Check one message")
     first, second = st.columns(2)
-    first.button("Try a spam example", on_click=use_example, args=(SPAM_EXAMPLE,))
-    second.button("Try a normal example", on_click=use_example, args=(NORMAL_EXAMPLE,))
+    first.button(
+        "Try a spam example",
+        on_click=use_example,
+        args=(example_messages(result, SPAM), SPAM_EXAMPLE),
+        help="Shows a random spam message from the dataset. Click again for another one.",
+    )
+    second.button(
+        "Try a normal example",
+        on_click=use_example,
+        args=(example_messages(result, HAM), NORMAL_EXAMPLE),
+        help="Shows a random normal message from the dataset. Click again for another one.",
+    )
 
     with st.form("single_message"):
         st.text_area(
@@ -196,7 +227,7 @@ def render_check_tab(result: PipelineResult, threshold: float, config: Config) -
     except SpamDetectorError as error:
         st.error(f"This file could not be checked. {error}")
         return
-    show_batch_result(batch, threshold)
+    show_batch_result(result, batch, threshold)
 
 
 def show_message_result(
@@ -209,6 +240,11 @@ def show_message_result(
         st.warning(str(error))
         return
 
+    show_verdict(result, message, threshold)
+
+
+def show_verdict(result: PipelineResult, message: str, threshold: float) -> None:
+    """Show the spam probability of one message and a chart of the words behind it."""
     probability = float(result.classifier.spam_probability([message])[0])
     sentence = f"The model gives this message a spam probability of {probability:.1%}."
     if probability >= threshold:
@@ -234,8 +270,8 @@ def show_message_result(
     )
 
 
-def show_batch_result(batch: BatchResult, threshold: float) -> None:
-    """Show the predictions for an uploaded file."""
+def show_batch_result(result: PipelineResult, batch: BatchResult, threshold: float) -> None:
+    """Show the predictions for an uploaded file; a click on a row explains that message."""
     predictions = batch.predictions.copy()
     predictions["prediction"] = labels_from_probability(predictions["spam_probability"], threshold)
     total = len(predictions)
@@ -272,21 +308,58 @@ def show_batch_result(batch: BatchResult, threshold: float) -> None:
             "Message": predictions[MESSAGE],
         }
     )
-    st.dataframe(
-        table,
-        hide_index=True,
-        column_config={
-            "Spam probability": st.column_config.ProgressColumn(
-                "Spam probability", min_value=0.0, max_value=1.0, format="%.2f"
-            )
-        },
-    )
+    column_config = {
+        "Spam probability": st.column_config.ProgressColumn(
+            "Spam probability", min_value=0.0, max_value=1.0, format="%.2f"
+        )
+    }
+    row = select_table_row(table, column_config)
+    if row is not None:
+        message = str(table["Message"].iloc[row])
+        st.markdown(f"**Message {row + 1}:** {escape_markdown(message)}")
+        show_verdict(result, message, threshold)
     st.download_button(
         "Download the results (CSV)",
         data=table_to_csv_bytes(predictions),
         file_name="spam_check_results.csv",
         mime="text/csv",
     )
+
+
+def select_table_row(table: pd.DataFrame, column_config: dict) -> int | None:
+    """Show the results table and return the position of the row the user picked.
+
+    Streamlit 1.35 and newer let the user click a row of the table. Older
+    versions cannot, so they get a drop-down list under the table instead.
+    """
+    try:
+        event = st.dataframe(
+            table,
+            hide_index=True,
+            column_config=column_config,
+            key="batch_table",
+            on_select="rerun",
+            selection_mode="single-row",
+        )
+    except TypeError:  # Streamlit before 1.35 has no row selection
+        st.dataframe(table, hide_index=True, column_config=column_config)
+        labels = [f"{number}. {text[:80]}" for number, text in enumerate(table["Message"], 1)]
+        picked = st.selectbox(
+            "Pick a message to see the words behind its score",
+            range(len(table)),
+            index=None,
+            format_func=lambda position: labels[position],
+            key="batch_pick",
+        )
+        return picked
+    st.caption("Click a row to see the words behind its score.")
+    rows = [row for row in event.selection.rows if row < len(table)]
+    return int(rows[0]) if rows else None
+
+
+def escape_markdown(text: str) -> str:
+    """Make a message display as plain text, even when it contains *, _, $ or similar."""
+    return re.sub(r"([\\`*_{}\[\]()#+\-.!|>~$<])", r"\\\1", text)
 
 
 # --------------------------------------------------------------------------
