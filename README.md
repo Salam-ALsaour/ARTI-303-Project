@@ -32,8 +32,8 @@ of the spam.
 You need Python 3.9 or newer.
 
 ```bash
-git clone <your-repository-url>
-cd <repository-folder>
+git clone https://github.com/Salam-ALsaour/ARTI-303-Project.git
+cd ARTI-303-Project
 
 python -m venv .venv
 # Windows:        .venv\Scripts\activate
@@ -114,6 +114,8 @@ the built-in dataset.
 ├── tests/                     141 tests (pytest)
 └── docs/
     ├── AI_USAGE_REPORT.md     Required record of AI assistance
+    ├── SMS_Spam_Detector_Report.pdf / .docx   The project report
+    ├── SMS_Spam_Detector_Presentation.pptx / .pdf   The slides
     └── images/                Screenshots and charts used in this README
 ```
 
@@ -397,7 +399,9 @@ obtained and checked, and the data's known quirks.
 
 | Name | Student ID | Contribution |
 | --- | --- | --- |
-| (add name) | (add ID) | (add contribution) |
-| (add name) | (add ID) | (add contribution) |
-| (add name) | (add ID) | (add contribution) |
-| (add name) | (add ID) | (add contribution) |
+| Rakan Alzahrani | 2250000631 | Problem definition and existing solutions (presents slides 2 to 4) |
+| Abdullah Abalhareth | 2250005266 | Dataset, validation and cleaning: `data_loader.py`, `validation.py`, `cleaning.py` (slides 5 to 7) |
+| Salam Alsaour | 2250009168 | AI method, TF-IDF and Naive Bayes: `transform.py`, `model.py`, `scripts/compare_alphas.py` (slides 8 and 10) |
+| Khalid alajmi | 2250004309 | Results and error analysis (slides 9 and 11) |
+| Ali alghafly | 2250002460 | Streamlit app `app.py` and the live demo (slide 12) |
+| Ahmed Kanaan | 2250009170 | Code quality, tests and limitations: `tests/`, configuration, logging (slides 13 and 14) |

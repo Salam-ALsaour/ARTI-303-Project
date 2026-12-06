@@ -90,6 +90,19 @@ the problems it found and corrected.
 | 11 | The error analysis said that every wrongly flagged message contains "a word seen almost only in spam". Listing the words behind each of the five showed that this holds for one of them ("nokia") | Reworded the README, the report and the slides to what the data shows: words that are more common in spam than in normal messages |
 | 12 | Two helper functions lacked type hints and one lacked a docstring | Added them, so every function is documented and typed |
 
+## 4b. Second AI session: 6 December 2026
+
+A second, short session used Claude (Anthropic) in Claude Code, on the day of
+submission. The prompts were written in Arabic; each is summarised in English.
+
+| No. | Prompt (summary) | What the AI did in response |
+| --- | --- | --- |
+| 1 | Asked whether the project works, whether it is correct, how it works and what is left to do before submission | Installed the requirements, ran the 141 tests (all passed), ran `run_pipeline.py` on a spam and a normal message, explained the project, and listed what was missing: names, student IDs, contributions, the repository link and sections 5 and 6 of this report |
+| 2 | Sent the course guidelines, the list of members with student IDs, and the report and slides; asked what to do and how to run the app locally | Compared every deliverable with the guidelines, re-checked two figures from the slides against a fresh run (lowering the threshold to 0.3 gives 9 missed spam and 8 false alarms; the "Sorry I missed your call" message is classified as normal), explained the local setup, and proposed dividing the project into six parts, one per member |
+| 3 | Agreed to the division and asked the AI to fill in the names and push to GitHub | Filled in names, student IDs, contributions and the repository link in `README.md`, the report and the slides (the slides now have six member cards), added the report and slides to `docs/`, and added this section |
+
+No code, test or result was changed in this session.
+
 ## 5. How the team verified the AI output
 
 *To be completed by the team. Record what you actually did, for example:*
@@ -115,7 +128,9 @@ the report, the final slides, the demonstration.
 
 | Member | What they did themselves | Files or sections |
 | --- | --- | --- |
-| | | |
-| | | |
-| | | |
-| | | |
+| Rakan Alzahrani | | |
+| Abdullah Abalhareth | | |
+| Salam Alsaour | | |
+| Khalid alajmi | | |
+| Ali alghafly | | |
+| Ahmed Kanaan | | |
