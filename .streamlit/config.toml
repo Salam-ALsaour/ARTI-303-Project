@@ -1,0 +1,8 @@
+# Streamlit settings for this app.
+
+[server]
+# Largest upload in megabytes. Keep in step with data.max_upload_mb in the YAML configuration.
+maxUploadSize = 5
+
+[browser]
+gatherUsageStats = false

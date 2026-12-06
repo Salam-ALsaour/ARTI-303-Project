@@ -1,0 +1,51 @@
+# SMS Spam Detector: configuration example
+#
+# The project runs with this file as it is. To change a setting, copy this
+# file to "config.yaml" (same folder) and edit the copy; config.yaml is used
+# automatically when it exists. Any setting you leave out keeps its default.
+
+data:
+  # The bundled dataset: tab-separated, "label <TAB> message", no header row.
+  raw_path: data/raw/SMSSpamCollection.tsv
+  # Largest file the app accepts as an upload, in megabytes. Keep in step
+  # with maxUploadSize in .streamlit/config.toml.
+  max_upload_mb: 5
+  # Longest single message the app accepts, in characters.
+  max_message_chars: 1000
+
+cleaning:
+  # Remove repeated messages so the same text cannot be in both the
+  # training set and the test set.
+  remove_duplicates: true
+
+features:
+  # TF-IDF settings used by the Transform step.
+  # 1 = single words only; 2 = also pairs of neighbouring words.
+  ngram_max: 1
+  # Ignore words that appear in fewer than this many training messages.
+  min_df: 1
+  # Keep only the N most frequent words (null = keep all).
+  max_features: null
+
+model:
+  # Naive Bayes smoothing. Lower values catch more spam; 0.1 was chosen by
+  # cross-validation (see scripts/compare_alphas.py).
+  alpha: 0.1
+  # A message is flagged as spam when its spam probability is at least this.
+  threshold: 0.5
+  # Share of the data kept aside for testing.
+  test_size: 0.2
+  # Seed for the shuffle, so every run gives the same split and results.
+  random_state: 42
+  # Number of folds for cross-validation on the training set.
+  cv_folds: 5
+
+outputs:
+  # Folder where the Export step writes its files.
+  directory: outputs
+
+logging:
+  # DEBUG, INFO, WARNING, ERROR or CRITICAL.
+  level: INFO
+  # Log file (null = log to the console only).
+  file: logs/app.log

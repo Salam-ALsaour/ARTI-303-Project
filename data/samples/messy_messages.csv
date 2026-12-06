@@ -1,0 +1,8 @@
+id,message,note
+1,"  Claim your FREE prize now!   Call 09061701461  ",has extra spaces
+2,"Lunch at 12 &amp; then the library?",has an HTML code
+3,,empty message
+4,"   ",blank message
+5,"See you at the library at five.",normal
+6,"See you at the library at five.",repeated message
+7,"Win a £500 voucher. Txt WIN to 80086. T&amp;Cs apply",spam with an HTML code
